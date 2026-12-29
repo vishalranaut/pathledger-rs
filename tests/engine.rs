@@ -37,3 +37,15 @@ fn zero_cycle() {
     g.set(0, 1, None);
     assert!(g.path(1).is_none())
 }
+
+#[test]
+fn wide_cost_survives_rerouting() {
+    let mut g = Routes::new(3, 0);
+    g.set(0, 1, Some(u64::MAX));
+    g.set(1, 2, Some(1));
+    g.set(0, 2, Some(7));
+    assert_eq!(g.path(2), Some((7, vec![0, 2])));
+    g.set(0, 2, None);
+    let cost = u128::from(u64::MAX) + 1;
+    assert_eq!(g.path(2), Some((cost, vec![0, 1, 2])));
+}
